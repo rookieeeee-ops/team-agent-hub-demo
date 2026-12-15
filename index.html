@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Agent Hub · 协作演示</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f6fb;
+        color: #192843;
+        font: 15px/1.65 system-ui, sans-serif;
+      }
+      header {
+        background: #142038;
+        color: white;
+      }
+      main,
+      header div {
+        width: min(1080px, 92%);
+        margin: auto;
+      }
+      header div,
+      .line,
+      nav {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header div {
+        padding: 18px 0;
+      }
+      header strong {
+        font-size: 21px;
+        letter-spacing: -0.6px;
+      }
+      header strong:before {
+        display: inline-block;
+        content: "";
+        width: 12px;
+        height: 12px;
+        border: 5px solid #83a4ff;
+        border-radius: 5px;
+        transform: rotate(45deg);
+        margin: 0 15px -2px 4px;
+      }
+      header span {
+        font-size: 13px;
+        color: #c1d5fa;
+      }
+      main {
+        padding: 34px 0;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(22px, 4vw, 30px);
+      }
+      h2 {
+        font-size: 18px;
+      }
+      p,
+      small {
+        color: #60708c;
+      }
+      small {
+        font-size: 13px;
+      }
+      button {
+        font: inherit;
+        font-weight: 550;
+        font-size: 14px;
+        cursor: pointer;
+        border: 1px solid #dce2ec;
+        color: #314264;
+        background: white;
+        border-radius: 8px;
+        padding: 9px 16px;
+      }
+      button:hover {
+        border-color: #405bdd;
+      }
+      button:focus-visible {
+        outline: 3px solid #e79c36;
+        outline-offset: 2px;
+      }
+      nav {
+        margin: 23px 0 16px;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      nav button[aria-pressed="true"],
+      .primary {
+        background: #4158cf;
+        border-color: #4158cf;
+        color: white;
+      }
+      section,
+      aside {
+        background: white;
+        border: 1px solid #dfe5ef;
+        border-radius: 14px;
+        padding: 24px;
+        min-width: 0;
+      }
+      #view {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+        gap: 18px;
+      }
+      article {
+        border-top: 1px solid #e7eaf1;
+        padding: 18px 0;
+      }
+      article p {
+        margin-top: 6px;
+      }
+      progress {
+        width: 100%;
+        accent-color: #435ad2;
+        height: 10px;
+        margin: 15px 0 20px;
+      }
+      .tag {
+        padding: 3px 10px;
+        border-radius: 7px;
+        background: #edf1ff;
+        color: #4158bf;
+        font-size: 13px;
+      }
+      .done {
+        background: #e1f6ef;
+        color: #077b57;
+      }
+      .risk {
+        background: #fff4dd;
+        color: #885610;
+      }
+      .note {
+        padding: 14px 16px;
+        border-radius: 9px;
+        font-size: 14px;
+        margin: 8px 0 16px;
+        background: #f0f4ff;
+        color: #324a93;
+      }
+      ol {
+        padding-left: 22px;
+        margin-bottom: 0;
+      }
+      li {
+        margin: 11px 0;
+        padding-left: 4px;
+        font-size: 14px;
+      }
+      code {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        margin-top: 20px;
+        color: #637389;
+        font-size: 13px;
+      }
+      @media (max-width: 730px) {
+        #view {
+          grid-template-columns: 1fr;
+        }
+        section,
+        aside {
+          padding: 17px;
+        }
+        main {
+          padding: 20px 0;
+        }
+        nav button {
+          flex: 1;
+          padding: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div><strong>Agent Hub</strong><span>静态演示 · 虚构项目</span></div>
+    </header>
+    <main>
+      <div class="line">
+        <div>
+          <h1>跨仓契约检查</h1>
+          <p>体验一次派单、自动检查和同事复核。</p>
+        </div>
+        <button id="reset">重新演示</button>
+      </div>
+      <nav aria-label="演示视角">
+        <button id="owner">发起人</button><button id="peer">复核人</button>
+      </nav>
+      <div id="view" aria-live="polite"></div>
+      <footer>
+        所有状态仅存在当前页面。刷新即重置，无需登录，不连接真实调度服务，也不会向其他电脑派发任务。
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let stage = 0,
+        peer = false;
+      const history = [
+        "已创建检查计划",
+        "发起人已确认两个项目的版本",
+        "提供方与调用方检查均已交付",
+        "复核人已发布意见",
+      ];
+      function render() {
+        $("owner").setAttribute("aria-pressed", String(!peer));
+        $("peer").setAttribute("aria-pressed", String(peer));
+        let title, content, action;
+        if (peer && stage < 2) {
+          title = "我的待办";
+          content = "<p>暂无可复核的检查结果。</p>";
+          action = "返回发起人视角";
+        } else {
+          title = peer ? "待办 · 折扣字段复核" : "R42 · 折扣字段检查";
+          const done = stage >= 2;
+          const status = done ? "已交付" : stage === 1 ? "排队中" : "待确认";
+          content =
+            '<progress max="2" value="' +
+            (done ? 2 : 0) +
+            '" aria-label="检查交付进度"></progress>';
+          for (const [project, info, file] of [
+            [
+              "orders · 提供方",
+              "允许 discount 为 null",
+              "producer.schema.json:4",
+            ],
+            [
+              "reports · 调用方",
+              "仅接受数值，不接受 null",
+              "consumer.schema.json:4",
+            ],
+          ]) {
+            content +=
+              '<article><div class="line"><b>' +
+              project +
+              '</b><span class="tag ' +
+              (done ? "done" : "") +
+              '">' +
+              status +
+              "</span></div><p>" +
+              (done
+                ? info + "　<code>" + file + "</code>"
+                : "核对 discount 字段的空值约束") +
+              "</p></article>";
+          }
+          if (done) content += '<span class="tag risk">空值兼容风险</span>';
+          const note = [
+            "确认后将模拟两项只读检查。",
+            "等待模拟执行器领取任务。",
+            "两份契约对空值的约定不同，尚未验证运行时行为。",
+            "复核意见已发布。建议增加空值用例，并明确由哪一端处理空值。",
+          ];
+          content += '<div class="note">' + note[stage] + "</div>";
+          action = peer
+            ? stage === 2
+              ? "发布示例复核意见"
+              : "返回发起人视角"
+            : ["确认派单", "模拟执行两项检查", "切换到复核人", "重新演示"][
+                stage
+              ];
+        }
+        const events =
+          peer && stage < 2
+            ? "<p>等待检查交付</p>"
+            : "<ol>" +
+              history
+                .slice(0, stage + 1)
+                .map((s) => "<li>" + s + "</li>")
+                .join("") +
+              "</ol>";
+        $("view").innerHTML =
+          "<section><h2>" +
+          title +
+          "</h2>" +
+          content +
+          '<button class="primary" id="next">' +
+          action +
+          "</button></section><aside><h2>协作记录</h2>" +
+          events +
+          "</aside>";
+        $("next").onclick = () => {
+          if (peer) {
+            if (stage === 2) stage++;
+            else peer = false;
+          } else if (stage === 2) peer = true;
+          else stage = (stage + 1) % 4;
+          render();
+        };
+      }
+      $("reset").onclick = () => {
+        stage = 0;
+        peer = false;
+        render();
+      };
+      $("owner").onclick = () => {
+        peer = false;
+        render();
+      };
+      $("peer").onclick = () => {
+        peer = true;
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>
