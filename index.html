@@ -1,313 +1,803 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <title>Agent Hub · 协作演示</title>
+    <title>Agent Hub · 团队协作演示</title>
     <style>
+      :root {
+        color-scheme: dark;
+        --base: #08090a;
+        --line: #ffffff16;
+        --soft: #a4a9b1;
+        --mint: #83f0d1;
+        --pane: #111316;
+        --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
       * {
         box-sizing: border-box;
       }
-      body {
-        margin: 0;
-        background: #f4f6fb;
-        color: #192843;
-        font: 15px/1.65 system-ui, sans-serif;
+      h1 .break {
+        display: none;
       }
-      header {
-        background: #142038;
-        color: white;
-      }
-      main,
-      header div {
-        width: min(1080px, 92%);
-        margin: auto;
-      }
-      header div,
-      .line,
-      nav {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-      }
-      header div {
-        padding: 18px 0;
-      }
-      header strong {
-        font-size: 21px;
-        letter-spacing: -0.6px;
-      }
-      header strong:before {
-        display: inline-block;
-        content: "";
-        width: 12px;
-        height: 12px;
-        border: 5px solid #83a4ff;
-        border-radius: 5px;
-        transform: rotate(45deg);
-        margin: 0 15px -2px 4px;
-      }
-      header span {
-        font-size: 13px;
-        color: #c1d5fa;
-      }
-      main {
-        padding: 34px 0;
-      }
+      body,
       h1,
       h2,
       p {
         margin: 0;
       }
-      h1 {
-        font-size: clamp(22px, 4vw, 30px);
+      body {
+        background: var(--base);
+        color: #f6f7f8;
+        font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+          "PingFang SC", sans-serif;
+        -webkit-font-smoothing: antialiased;
       }
-      h2 {
-        font-size: 18px;
-      }
-      p,
-      small {
-        color: #60708c;
-      }
-      small {
-        font-size: 13px;
-      }
-      button {
+      button,
+      a {
         font: inherit;
-        font-weight: 550;
-        font-size: 14px;
+        color: inherit;
         cursor: pointer;
-        border: 1px solid #dce2ec;
-        color: #314264;
-        background: white;
-        border-radius: 8px;
-        padding: 9px 16px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        transition: background 0.18s, color 0.18s, border-color 0.18s;
       }
-      button:hover {
-        border-color: #405bdd;
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--mint);
+        outline-offset: 4px;
       }
-      button:focus-visible {
-        outline: 3px solid #e79c36;
-        outline-offset: 2px;
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      .icon {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .wrap {
+        width: min(1160px, 91%);
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      nav,
+      .bar,
+      .head,
+      .file,
+      .role,
+      .events li,
+      .info {
+        display: flex;
+        align-items: center;
       }
       nav {
-        margin: 23px 0 16px;
-        justify-content: flex-start;
-        gap: 6px;
+        height: 69px;
+        justify-content: space-between;
       }
-      nav button[aria-pressed="true"],
-      .primary {
-        background: #4158cf;
-        border-color: #4158cf;
+      .brand {
+        font-size: 20px;
+        letter-spacing: -0.8px;
+        font-weight: 600;
+        gap: 10px;
+      }
+      .brand svg {
+        width: 32px;
+        height: 32px;
+      }
+      nav a:last-child {
+        color: #c1c4ca;
+        font-size: 14px;
+      }
+      nav a:hover,
+      .bar button:hover {
         color: white;
       }
-      section,
-      aside {
-        background: white;
-        border: 1px solid #dfe5ef;
-        border-radius: 14px;
-        padding: 24px;
-        min-width: 0;
+      main {
+        isolation: isolate;
+        position: relative;
+        overflow: hidden;
       }
-      #view {
-        display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
-        gap: 18px;
+      .art {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max(100%, 1200px);
+        height: 640px;
+        z-index: -1;
+        pointer-events: none;
       }
-      article {
-        border-top: 1px solid #e7eaf1;
-        padding: 18px 0;
+      .hero {
+        text-align: center;
+        padding: 87px 0 67px;
       }
-      article p {
-        margin-top: 6px;
+      h1 {
+        font-size: clamp(42px, 5vw, 76px);
+        font-weight: 600;
+        letter-spacing: -0.055em;
+        line-height: 1.18;
       }
-      progress {
-        width: 100%;
-        accent-color: #435ad2;
-        height: 10px;
-        margin: 15px 0 20px;
+      h1 span {
+        margin-inline: 0.09em;
+        color: var(--mint);
+        font-family: "Helvetica Neue", Arial, sans-serif;
+        letter-spacing: -0.06em;
       }
-      .tag {
-        padding: 3px 10px;
-        border-radius: 7px;
-        background: #edf1ff;
-        color: #4158bf;
-        font-size: 13px;
+      .hero p {
+        font-size: clamp(16px, 1.4vw, 20px);
+        color: #acb0b7;
+        margin: 22px auto 32px;
+        text-wrap: balance;
       }
-      .done {
-        background: #e1f6ef;
-        color: #077b57;
+      .hero p span {
+        display: inline-block;
       }
-      .risk {
-        background: #fff4dd;
-        color: #885610;
-      }
-      .note {
-        padding: 14px 16px;
+      .cta {
+        background: #f6f8f8;
+        color: #0c1012;
+        font-size: 15px;
+        letter-spacing: 0.01em;
+        font-weight: 550;
+        height: 46px;
+        padding: 0 22px;
         border-radius: 9px;
+      }
+      .cta:hover {
+        background: #c4f9e9;
+      }
+      .cta .icon {
+        margin-left: 8px;
+      }
+      .window {
+        border-radius: 17px;
+        border: 1px solid #ffffff38;
+        box-shadow: 0 25px 80px #000a, 0 0 0 6px #ffffff05;
+        overflow: hidden;
+        background: var(--pane);
+        scroll-margin: 35px;
+      }
+      .bar {
+        height: 52px;
+        padding: 0 21px;
+        justify-content: space-between;
+        background: linear-gradient(#1c1e21, #181a1d);
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--soft);
+      }
+      .dots {
+        display: flex;
+        gap: 8px;
+        width: 80px;
+      }
+      .dots i {
+        background: #fa6a64;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+      }
+      .dots i:nth-child(2) {
+        background: #f7c255;
+      }
+      .dots i:last-child {
+        background: #63cb6b;
+      }
+      .bar strong {
+        font-weight: 500;
+        color: #d2d5da;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        letter-spacing: 0.02em;
+      }
+      .bar button {
+        font-size: 13px;
+        width: 80px;
+        justify-content: flex-end;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 228px minmax(0, 1fr);
+      }
+      aside {
+        background: #101114;
+        border-right: 1px solid var(--line);
+        padding: 25px 18px;
+      }
+      small {
+        font-size: 13px;
+        color: var(--soft);
+        font-weight: 500;
+      }
+      .role {
+        margin: 12px 0 36px;
+        padding: 3px;
+        background: #090a0c;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+      }
+      .role button {
+        height: 34px;
+        flex: 1;
         font-size: 14px;
-        margin: 8px 0 16px;
-        background: #f0f4ff;
-        color: #324a93;
+        border-radius: 5px;
+        color: var(--soft);
       }
-      ol {
-        padding-left: 22px;
-        margin-bottom: 0;
+      .role button[aria-pressed="true"] {
+        background: #2b2e33;
+        color: white;
+        box-shadow: 0 2px 4px #0004;
       }
-      li {
-        margin: 11px 0;
-        padding-left: 4px;
+      .role button:hover {
+        color: white;
+      }
+      .events {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+      }
+      .events li {
+        position: relative;
+        color: #9398a3;
+        height: 47px;
+        gap: 12px;
+        padding-left: 6px;
+        font-size: 14px;
+      }
+      .events li + li:before {
+        content: "";
+        position: absolute;
+        left: 15px;
+        bottom: calc(50% + 12px);
+        height: 23px;
+        width: 1px;
+        background: #34373c;
+      }
+      .events i {
+        width: 19px;
+        height: 19px;
+        border: 1px solid #505660;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      .events li.now {
+        color: white;
+        font-weight: 500;
+      }
+      .now i {
+        border-color: var(--mint);
+        box-shadow: 0 0 12px #89ffdb22;
+      }
+      .now i:after {
+        content: "";
+        background: var(--mint);
+        height: 7px;
+        width: 7px;
+        border-radius: 50%;
+      }
+      .done i {
+        color: var(--mint);
+        background: #143731;
+        border: 0;
+      }
+      .done .icon {
+        width: 14px;
+        stroke-width: 2;
+      }
+      .workspace {
+        padding: 31px 34px 32px;
+        background: #141619;
+      }
+      .head {
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 25px;
+      }
+      h2 {
+        font-size: 25px;
+        font-weight: 550;
+        letter-spacing: -0.035em;
+        margin: 0 0 5px;
+      }
+      .head p {
+        color: var(--soft);
         font-size: 14px;
       }
       code {
-        font-size: 13px;
-        overflow-wrap: anywhere;
+        font: 14px var(--mono);
+      }
+      #next {
+        background: var(--mint);
+        color: #071c17;
+        border-radius: 7px;
+        min-height: 39px;
+        padding: 0 16px;
+        flex-shrink: 0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #next:hover {
+        background: #afffe6;
+      }
+      .files {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+      }
+      article {
+        border: 1px solid #ffffff1c;
+        background: #0e1013;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .file {
+        background: #191c20;
+        height: 48px;
+        gap: 10px;
+        padding: 0 17px;
+        border-bottom: 1px solid var(--line);
+      }
+      .file .icon {
+        color: #b8bec9;
+      }
+      .file strong {
+        font: 600 15px var(--mono);
+      }
+      .file small {
+        margin-left: auto;
+      }
+      .path {
+        font: 13px var(--mono);
+        color: #969eaa;
+        margin: 18px 0 12px 19px;
+      }
+      .source {
+        padding: 0 0 16px;
+        color: #d1d4db;
+        font: 14px/1.95 var(--mono);
+        counter-reset: line;
+      }
+      .source div {
+        white-space: pre;
+      }
+      .source div:before {
+        counter-increment: line;
+        content: counter(line);
+        display: inline-block;
+        width: 32px;
+        padding-right: 17px;
+        color: #808894;
+        text-align: right;
+      }
+      .source b {
+        color: #a6c8ff;
+        font-weight: 400;
+      }
+      .source em {
+        font-style: normal;
+        color: #9ce4c8;
+      }
+      .source .match {
+        background: #78e9c911;
+        box-shadow: inset 2px 0 #72ceb6;
+      }
+      .source .conflict {
+        background: #ffbd6212;
+        box-shadow: inset 2px 0 #e9b15f;
+      }
+      .info {
+        gap: 12px;
+        margin: -6px 0 21px;
+        color: #bcc3cd;
+        font-size: 14px;
+      }
+      .info .icon {
+        color: var(--mint);
+        width: 19px;
+        height: 19px;
+      }
+      .info.warn .icon {
+        color: #f5bc6e;
       }
       footer {
-        margin-top: 20px;
-        color: #637389;
+        text-align: center;
+        color: var(--soft);
         font-size: 13px;
+        padding: 28px 0 44px;
       }
-      @media (max-width: 730px) {
-        #view {
+      @media (max-width: 1130px) {
+        .layout {
+          grid-template-columns: 190px minmax(0, 1fr);
+        }
+        .workspace {
+          padding: 26px 22px;
+        }
+        aside {
+          padding: 24px 12px;
+        }
+        .source {
+          font-size: 13px;
+        }
+        .source div:before {
+          width: 24px;
+          padding-right: 10px;
+        }
+      }
+      @media (max-width: 945px) {
+        .layout {
+          display: block;
+        }
+        aside {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          display: flex;
+          align-items: center;
+          padding: 12px 20px;
+          gap: 16px;
+        }
+        aside > small {
+          display: none;
+        }
+        .role {
+          margin: 0;
+          width: 160px;
+        }
+        .events {
+          display: flex;
+          justify-content: space-between;
+          flex: 1;
+          margin: 0;
+        }
+        .events li {
+          gap: 6px;
+          font-size: 13px;
+        }
+        .events li + li:before {
+          display: none;
+        }
+      }
+      @media (max-width: 740px) {
+        nav {
+          height: 60px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .hero {
+          padding: 64px 0 52px;
+        }
+        .hero p {
+          text-wrap: wrap;
+          max-width: 320px;
+          margin: 17px auto 25px;
+          line-height: 1.7;
+        }
+        .art {
+          width: 170%;
+          height: 480px;
+        }
+        .dots {
+          display: none;
+        }
+        .bar {
+          height: 46px;
+          padding: 0 15px;
+        }
+        aside {
+          padding: 14px 15px;
+          display: block;
+        }
+        .role {
+          width: 100%;
+        }
+        .events {
+          margin-top: 12px;
+        }
+        .events li {
+          display: block;
+          height: auto;
+          text-align: center;
+          padding: 0;
+        }
+        .events li i {
+          margin: 0 auto 6px;
+        }
+        .workspace {
+          padding: 18px 15px;
+        }
+        h2 {
+          font-size: 22px;
+        }
+        .head {
+          align-items: stretch;
+          flex-direction: column;
+          gap: 15px;
+          margin-bottom: 16px;
+        }
+        .info {
+          align-items: flex-start;
+          margin: 0 0 16px;
+        }
+        .files {
           grid-template-columns: 1fr;
         }
-        section,
-        aside {
-          padding: 17px;
+        .file {
+          height: 40px;
         }
-        main {
-          padding: 20px 0;
+        .source {
+          line-height: 1.75;
+          font-size: clamp(11px, 3.5vw, 14px);
         }
-        nav button {
-          flex: 1;
-          padding: 8px;
+        .path {
+          margin: 12px 0 6px 14px;
+        }
+        .window {
+          border-radius: 12px;
+        }
+      }
+      @media (max-width: 555px) {
+        h1 {
+          font-size: clamp(38px, 10.8vw, 56px);
+          text-wrap: balance;
+        }
+        h1 span {
+          white-space: nowrap;
+        }
+        h1 .break {
+          display: block;
+        }
+        .art {
+          height: 545px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none;
         }
       }
     </style>
   </head>
-  <body>
+  <body id="top">
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 12h16m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="branch" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="2.6" />
+        <circle cx="6" cy="19" r="2.6" />
+        <circle cx="18" cy="6" r="2.6" />
+        <path d="M6 8v8m12-7c0 7-12 2-12 8" />
+      </symbol>
+      <symbol id="resetIcon" viewBox="0 0 24 24">
+        <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" />
+      </symbol>
+      <symbol id="repo" viewBox="0 0 24 24">
+        <path
+          d="M5 19a3 3 0 0 1 3-3h12V3H8a3 3 0 0 0-3 3v13a2 2 0 0 0 2 2h13v-5M9 7v5"
+        />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="m5 12 5 5 9-10" />
+      </symbol>
+      <symbol id="info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5m0-9v.5" />
+      </symbol>
+    </svg>
     <header>
-      <div><strong>Agent Hub</strong><span>静态演示 · 虚构项目</span></div>
+      <nav class="wrap">
+        <a class="brand" href="#top"
+          ><svg aria-hidden="true" viewBox="0 0 36 36" fill="currentColor">
+            <path
+              d="M1 29 13 8Q16 3 23 5L11 26Q8 31 1 29ZM13 29 25 8Q27 4 34 5L22 26Q19 31 13 29Z"
+            />
+            <circle cx="30" cy="26" r="4" fill="#83f0d1" /></svg
+          >Agent Hub</a
+        >
+        <a
+          href="https://github.com/rookieeeee-ops/team-agent-hub-demo"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M6 18 18 6M7 6h11v11" /></svg
+        ></a>
+      </nav>
     </header>
     <main>
-      <div class="line">
-        <div>
-          <h1>跨仓契约检查</h1>
-          <p>体验一次派单、自动检查和同事复核。</p>
+      <svg
+        class="art"
+        viewBox="0 0 1440 640"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="thread">
+            <stop stop-color="#53c9bd" />
+            <stop offset=".22" stop-color="#a6fbe5" />
+            <stop offset=".48" stop-color="#437d88" />
+            <stop offset=".74" stop-color="#86dfce" />
+            <stop offset="1" stop-color="#4eac98" />
+          </linearGradient>
+          <radialGradient id="glow">
+            <stop stop-color="#297d73" stop-opacity=".28" />
+            <stop offset="1" stop-color="#165d56" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="210" cy="387" rx="470" ry="175" fill="url(#glow)" />
+        <ellipse cx="1280" cy="330" rx="420" ry="210" fill="url(#glow)" />
+        <g
+          id="strands"
+          fill="none"
+          stroke="url(#thread)"
+          stroke-width=".85"
+        ></g>
+      </svg>
+      <section class="hero wrap">
+        <h1>让团队的 <span>Agent</span> <br class="break" />协同工作</h1>
+        <p>从跨仓派单到同事复核，<span>在一个工作台追踪每一步。</span></p>
+        <button class="cta" id="start">
+          体验任务调度
+          <svg aria-hidden="true" class="icon"><use href="#arrow" /></svg>
+        </button>
+      </section>
+      <section class="window wrap" aria-label="任务调度演示" id="demo">
+        <div class="bar">
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <strong
+            ><svg class="icon" aria-hidden="true"><use href="#branch" /></svg
+            >团队工作台　/　交互演示</strong
+          ><button id="reset">
+            <svg class="icon" aria-hidden="true"><use href="#resetIcon" /></svg
+            >重置
+          </button>
         </div>
-        <button id="reset">重新演示</button>
-      </div>
-      <nav aria-label="演示视角">
-        <button id="owner">发起人</button><button id="peer">复核人</button>
-      </nav>
-      <div id="view" aria-live="polite"></div>
-      <footer>
-        所有状态仅存在当前页面。刷新即重置，无需登录，不连接真实调度服务，也不会向其他电脑派发任务。
+        <div class="layout">
+          <aside>
+            <small>演示视角</small>
+            <div class="role" role="group" aria-label="演示视角">
+              <button id="owner">发起人</button
+              ><button id="peer">复核人</button>
+            </div>
+            <small>协作进度</small>
+            <ol class="events">
+              <li><i></i>确认派单</li>
+              <li><i></i>执行检查</li>
+              <li><i></i>同事复核</li>
+              <li><i></i>发布意见</li>
+            </ol>
+          </aside>
+          <div class="workspace">
+            <div class="head">
+              <div>
+                <h2 id="heading">跨仓契约检查</h2>
+                <p>
+                  R42　/　<code>discount</code> 能否为
+                  <code>null</code>
+                </p>
+              </div>
+              <button id="next">
+                <span id="action"></span
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#arrow" />
+                </svg>
+              </button>
+            </div>
+            <p class="info" role="status">
+              <svg class="icon" aria-hidden="true"><use href="#info" /></svg
+              ><span id="note"></span>
+            </p>
+            <div class="files"></div>
+          </div>
+        </div>
+      </section>
+      <footer class="wrap">
+        仅使用虚构数据，所有操作都在当前页面模拟。刷新后重置。
       </footer>
     </main>
     <script>
       const $ = (id) => document.getElementById(id);
+      for (let i = 0; i < 62; i++) {
+        const t = i / 61;
+        const strand = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path"
+        );
+        strand.setAttribute(
+          "d",
+          `M-10 ${205 + t * 207} C 145 ${212 + t * 375}, 264 ${
+            500 - t * 315
+          }, 534 ${392 + t * 81} S 847 ${415 + t * 172}, 1028 ${
+            367 + t * 29
+          } S 1307 ${180 + t * 409}, 1450 ${308 - t * 152}`
+        );
+        strand.setAttribute(
+          "opacity",
+          0.09 + 0.27 * (1 - t) ** 2 + 0.12 * Math.sin(t * 8) ** 4
+        );
+        $("strands").append(strand);
+      }
+      const files = document.querySelector(".files");
+      for (const [project, role, name, type] of [
+        [
+          "orders",
+          "提供方",
+          "producer",
+          '[<em>"number"</em>, <em>"null"</em>]',
+        ],
+        ["reports", "调用方", "consumer", '<em>"number"</em>'],
+      ]) {
+        files.insertAdjacentHTML(
+          "beforeend",
+          `<article>
+  <div class="file"><svg class="icon" aria-hidden="true"><use href="#repo"/></svg><strong>${project}</strong><small>${role}</small></div>
+  <div class="path">${name}.schema.json</div>
+  <div class="source"><div>{</div><div>  <b>"type"</b>: <em>"object"</em>,</div><div>  <b>"properties"</b>: {</div><div>    <b>"discount"</b>: {</div><div id="${project}">      <b>"type"</b>: ${type}</div><div>    }</div><div>  }</div><div>}</div></div>
+  </article>`
+        );
+      }
       let stage = 0,
         peer = false;
-      const history = [
-        "已创建检查计划",
-        "发起人已确认两个项目的版本",
-        "提供方与调用方检查均已交付",
-        "复核人已发布意见",
+      const notes = [
+        "两个仓库均使用 main 分支。确认派单后，将模拟两项只读检查。",
+        "两项检查已排队，执行后可对照查看字段约束。",
+        "存在空值风险。orders 允许 null，reports 仅接受数值。实际运行行为仍需验证。",
+        "复核意见已发布。建议补充空值测试，并明确由哪一端处理 null。",
       ];
       function render() {
         $("owner").setAttribute("aria-pressed", String(!peer));
         $("peer").setAttribute("aria-pressed", String(peer));
-        let title, content, action;
-        if (peer && stage < 2) {
-          title = "我的待办";
-          content = "<p>暂无可复核的检查结果。</p>";
-          action = "返回发起人视角";
-        } else {
-          title = peer ? "待办 · 折扣字段复核" : "R42 · 折扣字段检查";
-          const done = stage >= 2;
-          const status = done ? "已交付" : stage === 1 ? "排队中" : "待确认";
-          content =
-            '<progress max="2" value="' +
-            (done ? 2 : 0) +
-            '" aria-label="检查交付进度"></progress>';
-          for (const [project, info, file] of [
-            [
-              "orders · 提供方",
-              "允许 discount 为 null",
-              "producer.schema.json:4",
-            ],
-            [
-              "reports · 调用方",
-              "仅接受数值，不接受 null",
-              "consumer.schema.json:4",
-            ],
-          ]) {
-            content +=
-              '<article><div class="line"><b>' +
-              project +
-              '</b><span class="tag ' +
-              (done ? "done" : "") +
-              '">' +
-              status +
-              "</span></div><p>" +
-              (done
-                ? info + "　<code>" + file + "</code>"
-                : "核对 discount 字段的空值约束") +
-              "</p></article>";
-          }
-          if (done) content += '<span class="tag risk">空值兼容风险</span>';
-          const note = [
-            "确认后将模拟两项只读检查。",
-            "等待模拟执行器领取任务。",
-            "两份契约对空值的约定不同，尚未验证运行时行为。",
-            "复核意见已发布。建议增加空值用例，并明确由哪一端处理空值。",
-          ];
-          content += '<div class="note">' + note[stage] + "</div>";
-          action = peer
-            ? stage === 2
-              ? "发布示例复核意见"
-              : "返回发起人视角"
-            : ["确认派单", "模拟执行两项检查", "切换到复核人", "重新演示"][
-                stage
-              ];
-        }
-        const events =
+        $("heading").textContent = peer ? "复核折扣字段" : "跨仓契约检查";
+        $("action").textContent = peer
+          ? stage === 2
+            ? "发布示例意见"
+            : "返回发起人视角"
+          : ["确认派单", "模拟执行检查", "切换到复核人", "重新演示"][stage];
+        $("note").textContent =
           peer && stage < 2
-            ? "<p>等待检查交付</p>"
-            : "<ol>" +
-              history
-                .slice(0, stage + 1)
-                .map((s) => "<li>" + s + "</li>")
-                .join("") +
-              "</ol>";
-        $("view").innerHTML =
-          "<section><h2>" +
-          title +
-          "</h2>" +
-          content +
-          '<button class="primary" id="next">' +
-          action +
-          "</button></section><aside><h2>协作记录</h2>" +
-          events +
-          "</aside>";
-        $("next").onclick = () => {
-          if (peer) {
-            if (stage === 2) stage++;
-            else peer = false;
-          } else if (stage === 2) peer = true;
-          else stage = (stage + 1) % 4;
-          render();
-        };
+            ? "暂无待复核结果。请先回到发起人视角完成两项检查。"
+            : peer && stage === 2
+            ? "复核草稿 · 两份契约对 null 的约定不同。建议补充空值测试，并明确由哪一端处理 null。"
+            : notes[stage];
+        $("note").parentElement.classList.toggle("warn", stage === 2);
+        $("orders").className = stage >= 2 ? "match" : "";
+        $("reports").className = stage >= 2 ? "conflict" : "";
+        document.querySelectorAll(".events li").forEach((li, i) => {
+          const done = stage === 3 || i < stage;
+          li.className = done ? "done" : i === stage ? "now" : "";
+          li.querySelector("i").innerHTML = done
+            ? '<svg aria-label="已完成" class="icon"><use href="#check"/></svg>'
+            : "";
+          if (li.className === "now") li.setAttribute("aria-current", "step");
+          else li.removeAttribute("aria-current");
+        });
       }
+      $("next").onclick = () => {
+        if (peer) {
+          if (stage === 2) stage++;
+          else peer = false;
+        } else if (stage === 2) peer = true;
+        else stage = (stage + 1) % 4;
+        render();
+      };
       $("reset").onclick = () => {
         stage = 0;
         peer = false;
@@ -320,6 +810,15 @@
       $("peer").onclick = () => {
         peer = true;
         render();
+      };
+      $("start").onclick = () => {
+        $("next").focus({ preventScroll: true });
+        $("demo").scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+          block: "start",
+        });
       };
       render();
     </script>
